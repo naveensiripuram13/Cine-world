@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h3><i class="fas fa-user text-primary"></i> Profile</h3>
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Username:</strong> {{ request.user.username }}</p>
+            <p><strong>Email:</strong> {{ request.user.email }}</p>
+            <p><strong>Phone:</strong> {{ request.user.phone }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Gender:</strong> {{ request.user.gender }}</p>
+            <p><strong>Address:</strong> {{ request.user.address }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <h5><i class="fas fa-cog text-secondary"></i> Account Settings</h5>
+    <div class="card">
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a href="{% url 'accounts:change_password' %}" class="btn btn-warning">
+            <i class="fas fa-key"></i> Change Password
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-danger">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <h4 class="mb-4">
+      <i class="fas fa-film text-primary"></i> {{ showtime.movie.title }}
+    </h4>
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Date & Time:</strong> {{ showtime.start_at|date:"M d, Y" }} at {{ showtime.start_at|time:"g:i A" }}</p>
+            <p class="mb-1"><strong>Theatre:</strong> {{ showtime.screen.theatre.name }}</p>
+            <p class="mb-0"><strong>Screen:</strong> {{ showtime.screen.name }}</p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Location:</strong> {{ showtime.screen.theatre.area }}</p>
+            <p class="mb-1"><strong>Base Price:</strong> ₹{{ showtime.base_price }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <h5 class="mb-3">
+      <i class="fas fa-chair text-primary"></i> Select Your Seats
+      {% if user.is_staff %}
+        <a href="{% url 'admin:theatres_screen_add_balcony_seats' showtime.screen.id %}" 
+           class="btn btn-warning btn-sm ms-3" 
+           onclick="return confirm('Add 10 balcony seats (A1-A10) to this screen?')">
+          <i class="fas fa-plus"></i> Add Balcony Seats
+        </a>
+      {% endif %}
+    </h5>
+    
+    <!-- Theatre Symbol -->
+    <div class="text-center mb-4">
+      <div class="theatre-symbol">
+        <i class="fas fa-building fa-3x text-primary"></i>
+        <p class="mt-2 text-muted">Screen {{ showtime.screen.name }}</p>
+      </div>
+    </div>
+    
+    <form method="post" action="{% url 'bookings:add_to_cart' %}" id="seatForm">
+      {% csrf_token %}
+      <input type="hidden" name="showtime_id" value="{{ showtime.id }}">
+      
+      <div class="mb-4">
+        {% regroup seats by row as rows %}
+        {% for row in rows %}
+          <div class="mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <strong class="me-3">Row {{ row.grouper }}</strong>
+              <div class="d-flex flex-wrap gap-1">
+                {% for seat in row.list %}
+                  {% if seat.id in taken_seat_ids %}
+                    <span class="badge bg-danger p-2">{{ seat.row }}{{ seat.number }}</span>
+                  {% else %}
+                    <label class="btn btn-outline-primary btn-sm seat-option" data-seat-id="{{ seat.id }}" data-price="{{ showtime.base_price }}">
+                      <input type="checkbox" class="form-check-input me-1 d-none" name="seat_ids" value="{{ seat.id }}">
+                      {{ seat.row }}{{ seat.number }}
+                      <small class="d-block">{{ seat.seat_type.name }}</small>
+                    </label>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="legend">
+            <h6>Legend:</h6>
+            <div class="d-flex gap-3">
+              <span class="badge bg-danger p-2">Taken</span>
+              <span class="btn btn-outline-primary btn-sm">Available</span>
+              <span class="btn btn-primary btn-sm">Selected</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 text-end">
+          <div id="totalPrice" class="h5 text-success mb-3">Total: ₹0</div>
+          <button type="submit" class="btn btn-success btn-lg" id="addToCartBtn" disabled>
+            <i class="fas fa-shopping-cart"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const seatOptions = document.querySelectorAll('.seat-option');
+  const totalPriceElement = document.getElementById('totalPrice');
+  const addToCartBtn = document.getElementById('addToCartBtn');
+  let totalPrice = 0;
+  const basePrice = {{ showtime.base_price }};
+  
+  seatOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      const checkbox = this.querySelector('input[type="checkbox"]');
+      const seatPrice = parseFloat(this.dataset.price);
+      
+      if (checkbox.checked) {
+        checkbox.checked = false;
+        this.classList.remove('btn-primary');
+        this.classList.add('btn-outline-primary');
+        totalPrice -= seatPrice;
+      } else {
+        checkbox.checked = true;
+        this.classList.remove('btn-outline-primary');
+        this.classList.add('btn-primary');
+        totalPrice += seatPrice;
+      }
+      
+      totalPriceElement.textContent = `Total: ₹${totalPrice.toFixed(2)}`;
+      addToCartBtn.disabled = totalPrice === 0;
+    });
+  });
+});
+</script>
+
+<style>
+.seat-option {
+  min-width: 60px;
+  text-align: center;
+}
+.theatre-symbol {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 10px;
+  padding: 20px;
+  border: 2px solid #dee2e6;
+}
+.legend {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 5px;
+}
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+

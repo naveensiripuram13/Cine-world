@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="text-center mb-5">
+      <div class="success-icon mb-4">
+        <i class="fas fa-check-circle fa-5x text-success"></i>
+      </div>
+      <h2 class="text-success mb-3">Booking Confirmed!</h2>
+      <p class="lead">Your tickets have been successfully booked</p>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="fas fa-ticket-alt text-primary"></i> Booking Details
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+            <p><strong>Movie:</strong> {{ booking.showtime.movie.title }}</p>
+            <p><strong>Date & Time:</strong> {{ booking.showtime.start_at|date:"M d, Y" }} at {{ booking.showtime.start_at|time:"g:i A" }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Theatre:</strong> {{ booking.showtime.screen.theatre.name }}</p>
+            <p><strong>Screen:</strong> {{ booking.showtime.screen.name }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ booking.total_amount }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if booking.qr_image %}
+    <div class="text-center mb-4">
+      <h5>Your Digital Ticket</h5>
+      <img class="img-fluid border" style="max-width:300px" src="{{ booking.qr_image.url }}" alt="QR Ticket">
+      <p class="text-muted small mt-2">Show this QR code at the theatre entrance</p>
+    </div>
+    {% endif %}
+
+    <!-- Rating Section -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="fas fa-star text-warning"></i> Rate This Movie
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <label class="form-label">How would you rate this movie?</label>
+              <div class="rating-input">
+                <input type="radio" name="stars" value="5" id="star5" class="d-none">
+                <label for="star5" class="star-label">★</label>
+                <input type="radio" name="stars" value="4" id="star4" class="d-none">
+                <label for="star4" class="star-label">★</label>
+                <input type="radio" name="stars" value="3" id="star3" class="d-none">
+                <label for="star3" class="star-label">★</label>
+                <input type="radio" name="stars" value="2" id="star2" class="d-none">
+                <label for="star2" class="star-label">★</label>
+                <input type="radio" name="stars" value="1" id="star1" class="d-none">
+                <label for="star1" class="star-label">★</label>
+              </div>
+            </div>
+            <div class="col-md-6 text-end">
+              <button type="submit" class="btn btn-warning">
+                <i class="fas fa-star"></i> Submit Rating
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a class="btn btn-secondary me-2" href="https://wa.me/?text=Booking%20%23{{ booking.id }}" target="_blank">
+        <i class="fab fa-whatsapp"></i> Share on WhatsApp
+      </a>
+      <a class="btn btn-primary" href="{% url 'movies:home' %}">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+.success-icon {
+  animation: bounce 1s ease-in-out;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.rating-input {
+  display: flex;
+  gap: 5px;
+  font-size: 2rem;
+}
+
+.star-label {
+  cursor: pointer;
+  color: #ddd;
+  transition: color 0.2s;
+}
+
+.star-label:hover,
+.star-label:hover ~ .star-label {
+  color: #ffc107;
+}
+
+input[type="radio"]:checked ~ .star-label,
+input[type="radio"]:checked ~ .star-label ~ .star-label {
+  color: #ffc107;
+}
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+

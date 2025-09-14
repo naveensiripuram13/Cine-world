@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="mb-0">
+          <i class="fas fa-sign-in-alt text-primary"></i> Login
+        </h3>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" name="username" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" name="password" required>
+          </div>
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary" type="submit">
+              <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+          </div>
+        </form>
+        <hr>
+        <div class="text-center">
+          <p class="mb-2">
+            <a href="{% url 'accounts:register' %}" class="text-decoration-none">
+              <i class="fas fa-user-plus"></i> New user? Register here
+            </a>
+          </p>
+          <p class="mb-0">
+            <a href="{% url 'accounts:password_reset' %}" class="text-decoration-none">
+              <i class="fas fa-key"></i> Forgot password? (Email reset)
+            </a>
+          </p>
+          <small class="text-muted mt-2 d-block">
+            <i class="fas fa-info-circle"></i> After logging in, you can change your password from your profile
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+

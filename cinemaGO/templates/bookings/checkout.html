@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Checkout</h3>
+{% if items %}
+  <ul class="list-group mb-3">
+    {% for i in items %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>{{ i.showtime.movie.title }} - {{ i.seat.row }}{{ i.seat.number }} ({{ i.seat.seat_type.name }})</span>
+        <span>₹ {{ i.price }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-primary">Confirm Booking</button>
+  </form>
+{% else %}
+  <p>No items in cart.</p>
+{% endif %}
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
